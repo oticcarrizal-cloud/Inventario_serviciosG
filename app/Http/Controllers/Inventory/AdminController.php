@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Controllers\Inventory;
+
+use App\Actions\AdminAuditActions;
+use App\Actions\AdminCatalogActions;
+use App\Actions\AdminUserActions;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Inventory\StoreAdminCatalogRequest;
+use App\Http\Requests\Inventory\StoreAdminUserRequest;
+use App\Http\Requests\Inventory\StoreAssistantRequest;
+use App\Http\Requests\Inventory\ToggleAdminCatalogRequest;
+use App\Http\Requests\Inventory\UpdateAdminUserRequest;
+use App\Models\User;
+use Illuminate\Http\Request;
+
+class AdminController extends Controller
+{
+    public function users(AdminUserActions $actions)
+    {
+        return $actions->users();
+    }
+
+    public function saveUser(StoreAdminUserRequest $request, AdminUserActions $actions)
+    {
+        return $actions->saveUser($request);
+    }
+
+    public function updateUser(UpdateAdminUserRequest $request, User $user, AdminUserActions $actions)
+    {
+        return $actions->updateUser($request, $user);
+    }
+
+    public function createAssistant(AdminUserActions $actions)
+    {
+        return $actions->createAssistant();
+    }
+
+    public function directorCreateAssistant(StoreAssistantRequest $request, AdminUserActions $actions)
+    {
+        return $actions->directorCreateAssistant($request);
+    }
+
+    public function catalogStore(StoreAdminCatalogRequest $request, string $type, AdminCatalogActions $actions)
+    {
+        return $actions->store($request, $type);
+    }
+
+    public function catalogToggle(ToggleAdminCatalogRequest $request, string $type, int $id, AdminCatalogActions $actions)
+    {
+        return $actions->toggle($request, $type, $id);
+    }
+
+    public function audit(Request $request, AdminAuditActions $actions)
+    {
+        return $actions->index($request);
+    }
+}
