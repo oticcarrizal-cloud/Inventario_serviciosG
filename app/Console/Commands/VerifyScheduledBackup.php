@@ -16,7 +16,7 @@ class VerifyScheduledBackup extends Command
     public function handle(): int
     {
         $date = now()->format('Ymd');
-        $exists = collect(Storage::disk('local')->files('backups'))
+        $exists = collect(Storage::disk('private')->files('backups'))
             ->contains(fn ($path) => preg_match('/^respaldo-'.$date.'-\d{6}\.json$/', basename($path)) === 1);
 
         if ($exists) {

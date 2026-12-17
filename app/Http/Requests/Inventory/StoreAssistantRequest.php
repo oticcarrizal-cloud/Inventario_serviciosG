@@ -8,7 +8,7 @@ class StoreAssistantRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('director') ?? false;
+        return $this->user()?->hasPermission('users.create_assistant') ?? false;
     }
 
     public function rules(): array

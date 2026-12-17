@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Budget;
 use App\Models\MaintenanceRecord;
+use App\Models\Role;
 use App\Models\Tool;
 use App\Models\ToolIncident;
 use App\Models\ToolLoan;
@@ -46,15 +47,15 @@ class DashboardController extends Controller
 
         $data = compact('stats', 'dueMaintenance');
 
-        if ($user->hasRole('administrador')) {
-            $files = Storage::disk('local')->files('backups');
-            $lastBackup = $files ? Storage::disk('local')->lastModified(collect($files)->sort()->last()) : null;
+        if ($user->hasPermission('dashboard.admin')) {
+            $files = Storage::disk('private')->files('backups');
+            $lastBackup = $files ? Storage::disk('private')->lastModified(collect($files)->sort()->last()) : null;
             $data += [
                 'activeUsers' => User::where('is_active', true)->count(),
                 'recentLogs' => AuditLog::with('user')->latest('created_at')->take(5)->get(),
                 'lastBackup' => $lastBackup ? Carbon::createFromTimestamp($lastBackup) : null,
                 'adminMetrics' => [
-                    'roles' => User::where('is_active', true)->selectRaw('role, COUNT(*) as total')->groupBy('role')->pluck('total', 'role'),
+                    'roles' => Role::withCount(['users' => fn ($query) => $query->where('is_active', true)])->orderBy('name')->get(),
                     'ticketsOpen' => DB::table('support_tickets')->whereIn('status', ['Abierto', 'En proceso'])->count(),
                     'ticketsTotal' => DB::table('support_tickets')->count(),
                     'tables' => (DB::getDriverName() === 'sqlite' ? count(DB::select("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")) : count(DB::select('SELECT tablename FROM pg_tables WHERE schemaname = current_schema()'))),
@@ -62,7 +63,7 @@ class DashboardController extends Controller
             ];
         }
 
-        if ($user->hasRole('director')) {
+        if ($user->hasPermission('dashboard.director')) {
             $budget = Budget::summary((int) now()->year);
             $data += [
                 'budgetAssigned' => collect($budget)->sum('amount'),
@@ -71,7 +72,7 @@ class DashboardController extends Controller
             ];
         }
 
-        if ($user->hasRole('asistente')) {
+        if ($user->hasPermission('dashboard.assistant')) {
             $data += [
                 'activeLoans' => ToolLoan::with('tool')->whereNull('returned_at')->latest('issued_at')->take(4)->get(),
                 'lowStock' => Tool::whereColumn('quantity', '<=', 'minimum_stock')->where('minimum_stock', '>', 0)->where('status', '!=', 'Dada de baja')->count(),

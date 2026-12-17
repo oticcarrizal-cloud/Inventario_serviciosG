@@ -8,7 +8,7 @@ class StoreSupportTicketRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('director', 'asistente') ?? false;
+        return $this->user()?->hasPermission('support.create') ?? false;
     }
 
     public function rules(): array

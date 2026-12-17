@@ -25,7 +25,7 @@ class StoreAdminCatalogRequest extends FormRequest
             return $this->user()?->can('create', Warehouse::class) ?? false;
         }
 
-        return isset(self::CATALOGS[$type]) && ($this->user()?->hasRole('administrador') ?? false);
+        return isset(self::CATALOGS[$type]) && ($this->user()?->hasPermission('catalogs.manage') ?? false);
     }
 
     public function rules(): array

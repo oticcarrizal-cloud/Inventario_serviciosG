@@ -25,7 +25,7 @@ class ToggleAdminCatalogRequest extends FormRequest
             return false;
         }
         if ($type !== 'warehouse') {
-            return $this->user()?->hasRole('administrador') ?? false;
+            return $this->user()?->hasPermission('catalogs.manage') ?? false;
         }
 
         $warehouse = Warehouse::findOrFail($this->route('id'));

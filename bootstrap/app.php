@@ -1,7 +1,7 @@
 <?php
 
+use App\Http\Middleware\PermissionMiddleware;
 use App\Http\Middleware\PublishInventoryUpdates;
-use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\AdminAlerts;
 use Illuminate\Foundation\Application;
@@ -10,6 +10,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -31,7 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', SecurityHeaders::class);
         $middleware->appendToGroup('web', PublishInventoryUpdates::class);
         $middleware->alias([
-            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
         ]);
         // Un usuario ya autenticado que abre /login va directo al panel
         $middleware->redirectUsersTo('/inventario');
@@ -67,12 +68,20 @@ return Application::configure(basePath: dirname(__DIR__))
                 return;
             }
 
-            AdminAlerts::notify(
-                'Error crítico del sistema',
-                'Se produjo un error '.class_basename($exception).' en '.$location
-                    .'. Revisa los registros técnicos para conocer la causa.',
-                route('inventory.admin.audit')
-            );
+            if (Route::has('inventory.admin.audit')) {
+                AdminAlerts::notify(
+                    'Error crítico del sistema',
+                    'Se produjo un error '.class_basename($exception).' en '.$location
+                        .'. Revisa los registros técnicos para conocer la causa.',
+                    route('inventory.admin.audit')
+                );
+
+                return;
+            }
+
+            Log::error('No se pudo enviar la alerta administrativa porque la ruta de auditoría no está registrada.', [
+                'exception' => $exception::class,
+            ]);
         });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

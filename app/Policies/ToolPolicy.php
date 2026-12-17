@@ -9,21 +9,21 @@ class ToolPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('administrador', 'director', 'asistente');
+        return $user->hasPermission('tools.manage');
     }
 
     public function view(User $user, Tool $tool): bool
     {
-        return $user->hasRole('administrador', 'director', 'asistente');
+        return $user->hasPermission('tools.manage');
     }
 
     public function create(User $user): bool
     {
-        return $user->hasRole('administrador', 'director', 'asistente');
+        return $user->hasPermission('tools.manage');
     }
 
     public function update(User $user, Tool $tool): bool
     {
-        return $user->hasRole('administrador', 'director', 'asistente');
+        return $user->hasPermission('tools.manage');
     }
 }

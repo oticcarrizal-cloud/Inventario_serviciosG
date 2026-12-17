@@ -3,8 +3,8 @@
 @section('content')
 @php($me = auth()->id())
 <div class="head">
-    <div><h1>Usuarios</h1><p>Crea cuentas, cambia el rol (permisos) o deshabilita el acceso.</p></div>
-    <div class="acts"><button class="btn" data-dialog="dlg-user-new"><x-icon name="plus" /> Nuevo usuario</button></div>
+    <div><h1>Usuarios</h1><p>Crea cuentas, asigna roles o deshabilita el acceso.</p></div>
+    <div class="acts">@if(auth()->user()->hasPermission('roles.manage'))<a class="btn ghost" href="{{ route('inventory.admin.roles') }}">Roles y permisos</a>@endif<button class="btn" data-dialog="dlg-user-new"><x-icon name="plus" /> Nuevo usuario</button></div>
 </div>
 
 <div class="record-table-wrap">
@@ -38,7 +38,7 @@
             <div class="row2">
                 <label class="f">Usuario<input name="username" value="{{ old('_form') === 'user-new' ? old('username') : '' }}" autocapitalize="none" required></label>
                 <label class="f">Rol
-                    <select name="role">@foreach(\App\Models\User::ROLES as $k => $label)<option value="{{ $k }}" @selected(old('role', 'asistente') === $k)>{{ $label }}</option>@endforeach</select>
+                    <select name="role">@foreach($roles as $role)<option value="{{ $role->slug }}" @selected(old('role', $defaultRole->slug) === $role->slug)>{{ $role->name }}</option>@endforeach</select>
                 </label>
             </div>
             <label class="f">Correo institucional<input type="email" name="email" value="{{ old('_form') === 'user-new' ? old('email') : '' }}" required></label>
@@ -61,7 +61,7 @@
             <div class="row2">
                 <label class="f">Usuario<input name="username" value="{{ $mine ? old('username') : $u->username }}" autocapitalize="none" required></label>
                 <label class="f">Rol
-                    <select name="role" @disabled($u->id === $me)>@foreach(\App\Models\User::ROLES as $k => $label)<option value="{{ $k }}" @selected($u->role === $k)>{{ $label }}</option>@endforeach</select>
+                    <select name="role" @disabled($u->id === $me)>@foreach($roles as $role)<option value="{{ $role->slug }}" @selected($u->role === $role->slug)>{{ $role->name }}</option>@endforeach</select>
                 </label>
             </div>
             <label class="f">Correo<input type="email" name="email" value="{{ $mine ? old('email') : $u->email }}" required></label>

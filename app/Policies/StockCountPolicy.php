@@ -9,22 +9,22 @@ class StockCountPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('administrador', 'asistente');
+        return $user->hasPermission('counts.manage');
     }
 
     public function view(User $user, StockCount $count): bool
     {
-        return $user->hasRole('administrador', 'asistente');
+        return $user->hasPermission('counts.manage');
     }
 
     public function create(User $user): bool
     {
-        return $user->hasRole('administrador', 'asistente');
+        return $user->hasPermission('counts.manage');
     }
 
     public function update(User $user, StockCount $count): bool
     {
-        return $user->hasRole('administrador', 'asistente')
+        return $user->hasPermission('counts.manage')
             && $count->status === 'En curso';
     }
 }

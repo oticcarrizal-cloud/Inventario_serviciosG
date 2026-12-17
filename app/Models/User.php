@@ -3,18 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
-
-    public const ROLES = [
-        'administrador' => 'Administrador',
-        'director' => 'Director',
-        'asistente' => 'Asistente',
-    ];
 
     protected $fillable = [
         'name',
@@ -43,14 +38,29 @@ class User extends Authenticatable
         ];
     }
 
-    public function hasRole(string ...$roles): bool
+    /** @return BelongsTo<Role, $this> */
+    public function assignedRole(): BelongsTo
     {
-        return in_array($this->role, $roles, true);
+        return $this->belongsTo(Role::class, 'role', 'slug');
+    }
+
+    public function hasPermission(string ...$permissions): bool
+    {
+        if ($permissions === []) {
+            return false;
+        }
+
+        $this->loadMissing('assignedRole.permissions');
+
+        return $this->assignedRole?->permissions
+            ->contains(fn (Permission $permission) => in_array($permission->slug, $permissions, true)) ?? false;
     }
 
     public function roleLabel(): string
     {
-        return self::ROLES[$this->role] ?? ucfirst((string) $this->role);
+        $role = $this->getRelationValue('assignedRole');
+
+        return $role instanceof Role ? $role->name : 'Acceso restringido';
     }
 
     public function initial(): string

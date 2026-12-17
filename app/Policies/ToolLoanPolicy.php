@@ -9,17 +9,17 @@ class ToolLoanPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('administrador', 'director', 'asistente');
+        return $user->hasPermission('loans.manage');
     }
 
     public function create(User $user): bool
     {
-        return $user->hasRole('administrador', 'director', 'asistente');
+        return $user->hasPermission('loans.manage');
     }
 
     public function receive(User $user, ToolLoan $loan): bool
     {
-        return $user->hasRole('administrador', 'director', 'asistente')
+        return $user->hasPermission('loans.manage')
             && $loan->returned_at === null;
     }
 }

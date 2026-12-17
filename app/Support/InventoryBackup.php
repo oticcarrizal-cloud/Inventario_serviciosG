@@ -37,7 +37,7 @@ class InventoryBackup
             $snapshot,
             JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
         );
-        if (! Storage::disk('local')->put('backups/'.$filename, $encoded)) {
+        if (! Storage::disk('private')->put('backups/'.$filename, $encoded)) {
             throw new RuntimeException('No se pudo guardar el archivo de respaldo.');
         }
 

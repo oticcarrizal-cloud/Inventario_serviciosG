@@ -1,7 +1,7 @@
 @extends('inventory.layout')
 @section('title', 'Inventario')
 @section('content')
-@php($canEdit = auth()->user()->hasRole('administrador', 'asistente', 'director'))
+@php($canEdit = auth()->user()->hasPermission('tools.manage'))
 <form id="inventory-filters" method="get">
     @if(request('warehouse_id'))<input type="hidden" name="warehouse_id" value="{{ request('warehouse_id') }}">@endif
 </form>

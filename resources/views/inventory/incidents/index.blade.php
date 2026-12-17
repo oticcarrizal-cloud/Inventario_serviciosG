@@ -1,7 +1,7 @@
 @extends('inventory.layout')
 @section('title', 'Incidencias')
 @section('content')
-@php($canResolve = auth()->user()->hasRole('administrador','director','asistente'))
+@php($canResolve = auth()->user()->hasPermission('incidents.manage'))
 <div class="head incident-head">
     <div><h1>Incidencias</h1><p>Pérdidas, robos, averías y faltantes del inventario.</p></div>
     <div class="acts incident-actions">

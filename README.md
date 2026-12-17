@@ -23,6 +23,8 @@ npm run build
 
 La aplicación usa SQLite de forma predeterminada. Las migraciones preparan la base de datos y el seeder agrega categorías y almacenes; no crea usuarios ni contraseñas predeterminadas.
 
+Los roles y permisos se almacenan en la base de datos. La migración crea los roles iniciales y conserva la asignación de los usuarios existentes; después de iniciar sesión con un usuario que tenga permiso de administración, gestiona los roles desde **Administración → Roles y permisos** (`/inventario/admin/roles`). Los permisos disponibles corresponden a funciones incorporadas en el sistema y se asignan a cada rol desde esa pantalla.
+
 La migración inicial crea el esquema para instalaciones nuevas y pruebas. Si ya existe una base de datos con tablas creadas manualmente, haz primero un respaldo y verifica su esquema antes de ejecutar `php artisan migrate`; no la ejecutes a ciegas sobre datos existentes.
 
 Para crear un administrador local, ejecuta `php artisan tinker` y luego:

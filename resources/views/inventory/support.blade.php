@@ -2,7 +2,7 @@
 @section('title','Soporte técnico')
 @section('content')
 <div class="head"><div><h1>Soporte técnico</h1><p>{{ $adminMode ? 'Selecciona un ticket del listado para revisar y responder.' : 'Registra solicitudes y consulta las respuestas del administrador.' }}</p></div></div>
-@unless($adminMode)
+@if(! $adminMode && auth()->user()->hasPermission('support.create'))
 <div class="support-create"><details class="support-create-details"><summary class="btn"><x-icon name="plus" /> Nueva solicitud</summary>
     <form class="support-create-form" method="post" action="{{ route('inventory.support.ticket') }}">@csrf
         <label class="f">Asunto<input name="subject" maxlength="180" required></label>
@@ -10,7 +10,7 @@
         <button class="btn">Enviar solicitud</button>
     </form>
 </details></div>
-@endunless
+@endif
 <div class="support-list-header"><h2>{{ $adminMode ? 'Tickets recibidos' : 'Mis solicitudes' }}</h2></div>
 <div class="support-list" role="list">
 @forelse($tickets as $ticket)

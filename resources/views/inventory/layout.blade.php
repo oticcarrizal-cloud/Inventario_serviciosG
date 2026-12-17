@@ -33,7 +33,7 @@
             @endif
             <h1>@yield('heading', $nav['title'])</h1>
 
-            <span class="live-status" data-live-status="connecting" title="Conectando actualizaciones en tiempo real">Conectando</span>
+            <span class="live-status" data-live-status="connecting" title="Conectando actualizaciones en tiempo real"></span>
             <a class="icon-btn bell" href="{{ route('inventory.notifications.index') }}" aria-label="Notificaciones" title="Notificaciones">
                 <x-icon name="bell" />
                 <span class="badge" data-live-badge="notifications" @if($notifCount === 0) hidden @endif>{{ $notifCount }}</span>

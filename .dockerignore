@@ -1,0 +1,16 @@
+.git
+.vercel
+.env*
+node_modules
+vendor
+tests
+bootstrap/cache/*.php
+public/build
+public/hot
+database/database.sqlite
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/private/*
+storage/app/backups/*

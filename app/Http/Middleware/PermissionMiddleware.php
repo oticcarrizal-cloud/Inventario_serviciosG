@@ -8,12 +8,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
 
-class RoleMiddleware
+class PermissionMiddleware
 {
-    public function handle(Request $request, Closure $next, string ...$roles): Response
+    public function handle(Request $request, Closure $next, string ...$permissions): Response
     {
         $user = $request->user();
-        if (! $user || ! in_array($user->role, $roles, true)) {
+        if (! $user || ! $user->hasPermission(...$permissions)) {
             $ip = $request->ip() ?? 'desconocida';
             $key = 'unauthorized-role-access:'.hash('sha256', $ip);
             RateLimiter::hit($key, 600);

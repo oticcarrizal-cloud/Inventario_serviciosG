@@ -35,7 +35,7 @@ class PortalController extends Controller
             ->join('users', 'users.id', '=', 'support_tickets.user_id')
             ->select('support_tickets.*', 'users.name as requester_name', 'users.email as requester_email');
 
-        if (! auth()->user()->hasRole('administrador')) {
+        if (! auth()->user()->hasPermission('support.manage')) {
             $query->where('support_tickets.user_id', auth()->id());
         }
 
@@ -44,7 +44,7 @@ class PortalController extends Controller
 
         return view('inventory.support', [
             'tickets' => $tickets,
-            'adminMode' => auth()->user()->hasRole('administrador'),
+            'adminMode' => auth()->user()->hasPermission('support.manage'),
         ]);
     }
 

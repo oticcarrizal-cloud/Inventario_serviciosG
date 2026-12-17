@@ -8,7 +8,7 @@ class RespondSupportTicketRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('administrador') ?? false;
+        return $this->user()?->hasPermission('support.manage') ?? false;
     }
 
     public function rules(): array

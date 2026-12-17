@@ -7,5 +7,5 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 });
 
 Broadcast::channel('inventory.updates', function ($user) {
-    return $user->is_active && $user->hasRole('administrador', 'director', 'asistente');
+    return $user->is_active && $user->hasPermission('inventory.access');
 });

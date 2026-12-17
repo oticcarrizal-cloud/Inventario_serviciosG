@@ -14,7 +14,7 @@ class StoreAttentionRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('administrador', 'director', 'asistente') ?? false;
+        return $this->user()?->hasPermission('attentions.manage') ?? false;
     }
 
     public function rules(): array

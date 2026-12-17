@@ -8,6 +8,9 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(InventorySeeder::class);
+        $this->call([
+            AuthorizationSeeder::class,
+            InventorySeeder::class,
+        ]);
     }
 }

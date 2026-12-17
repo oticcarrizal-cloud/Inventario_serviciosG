@@ -49,7 +49,7 @@ class CreateScheduledBackup extends Command
 
     private function applyRetention(): void
     {
-        $disk = Storage::disk('local');
+        $disk = Storage::disk('private');
         $expiration = now()->subDays(30)->getTimestamp();
 
         foreach ($disk->files('backups') as $path) {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inventory;
 
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\Tool;
 use App\Models\ToolLoan;
 use App\Services\Reports\ReportExportService;
@@ -18,11 +19,13 @@ class ReportController extends Controller
 
     public function index(Request $r)
     {
-        if (auth()->user()->hasRole('administrador')) {
+        if (auth()->user()->hasPermission('reports.full')) {
             return view('inventory.reports.admin-index', [
                 'reports' => DB::table('report_exports')
                     ->join('users', 'users.id', '=', 'report_exports.generated_by')
-                    ->where('users.role', 'director')
+                    ->whereIn('users.role', Role::whereHas('permissions', fn ($query) => $query->where('slug', 'reports.view'))
+                        ->whereDoesntHave('permissions', fn ($query) => $query->where('slug', 'reports.full'))
+                        ->select('slug'))
                     ->select('report_exports.*', 'users.name as director_name')
                     ->latest('generated_at')->paginate(20),
             ]);

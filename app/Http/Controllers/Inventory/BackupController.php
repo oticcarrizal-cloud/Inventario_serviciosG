@@ -30,7 +30,7 @@ class BackupController extends Controller
 
     public function index()
     {
-        $disk = Storage::disk('local');
+        $disk = Storage::disk('private');
         $backups = collect($disk->files(self::DIR))
             ->filter(fn ($f) => preg_match(self::FILE, basename($f)))
             ->map(fn ($f) => [
@@ -84,16 +84,16 @@ class BackupController extends Controller
 
     public function download(string $file)
     {
-        abort_unless(preg_match(self::FILE, $file) && Storage::disk('local')->exists(self::DIR.'/'.$file), 404);
+        abort_unless(preg_match(self::FILE, $file) && Storage::disk('private')->exists(self::DIR.'/'.$file), 404);
         AuditLog::record('Respaldo descargado', $file);
 
-        return Storage::disk('local')->download(self::DIR.'/'.$file);
+        return Storage::disk('private')->download(self::DIR.'/'.$file);
     }
 
     public function destroy(string $file)
     {
-        abort_unless(preg_match(self::FILE, $file) && Storage::disk('local')->exists(self::DIR.'/'.$file), 404);
-        if (! Storage::disk('local')->delete(self::DIR.'/'.$file)) {
+        abort_unless(preg_match(self::FILE, $file) && Storage::disk('private')->exists(self::DIR.'/'.$file), 404);
+        if (! Storage::disk('private')->delete(self::DIR.'/'.$file)) {
             AdminAlerts::notify(
                 'Falló la eliminación de un respaldo',
                 'No se pudo eliminar '.$file.'. Revisa los permisos y registros técnicos.',

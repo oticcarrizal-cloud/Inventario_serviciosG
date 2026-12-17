@@ -9,7 +9,7 @@ class BudgetPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('administrador', 'director');
+        return $user->hasPermission('budgets.manage');
     }
 
     public function view(User $user, Budget $budget): bool

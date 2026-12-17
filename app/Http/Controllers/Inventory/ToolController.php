@@ -61,7 +61,7 @@ class ToolController extends Controller
             default => 'application/octet-stream',
         };
 
-        return response()->file(Storage::disk('private')->path($tool->photo_path), [
+        return Storage::disk('private')->response($tool->photo_path, null, [
             'Content-Type' => $mime,
             'Cache-Control' => 'private, max-age=300',
             'X-Content-Type-Options' => 'nosniff',

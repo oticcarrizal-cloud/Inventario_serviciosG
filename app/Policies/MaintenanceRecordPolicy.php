@@ -9,7 +9,7 @@ class MaintenanceRecordPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('administrador', 'director', 'asistente');
+        return $user->hasPermission('maintenance.view');
     }
 
     public function view(User $user, MaintenanceRecord $record): bool
@@ -19,6 +19,6 @@ class MaintenanceRecordPolicy
 
     public function create(User $user): bool
     {
-        return $user->hasRole('administrador', 'asistente');
+        return $user->hasPermission('maintenance.manage');
     }
 }

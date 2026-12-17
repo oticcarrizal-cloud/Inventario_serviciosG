@@ -1,0 +1,6 @@
+.env*
+vendor
+node_modules
+database/database.sqlite
+storage/app/private
+storage/app/backups

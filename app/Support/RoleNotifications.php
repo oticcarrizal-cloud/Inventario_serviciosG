@@ -65,7 +65,7 @@ class RoleNotifications
 
         self::toRole('asistente', $title, $body, $url);
 
-        if ($creator->hasRole('asistente')) {
+        if ($creator->hasPermission('notifications.assistant_workflow')) {
             self::toRole('director', $title, $body, $url, $creator->id);
         }
     }

@@ -19,14 +19,14 @@ class AdministrativeBackupTest extends TestCase
 
     public function test_scheduled_backup_is_written_without_passwords_and_notifies_administrators(): void
     {
-        Storage::fake('local');
+        Storage::fake('private');
         $admin = $this->administrator();
 
         $this->assertSame(Command::SUCCESS, Artisan::call('inventory:backup'));
 
-        $files = Storage::disk('local')->files('backups');
+        $files = Storage::disk('private')->files('backups');
         $this->assertCount(1, $files);
-        $snapshot = json_decode(Storage::disk('local')->get($files[0]), true, 512, JSON_THROW_ON_ERROR);
+        $snapshot = json_decode(Storage::disk('private')->get($files[0]), true, 512, JSON_THROW_ON_ERROR);
         $this->assertArrayNotHasKey('password', $snapshot['users'][0]);
         $this->assertDatabaseHas('user_notifications', [
             'user_id' => $admin->id,
@@ -36,7 +36,7 @@ class AdministrativeBackupTest extends TestCase
 
     public function test_restore_replaces_inventory_and_notifies_administrators(): void
     {
-        Storage::fake('local');
+        Storage::fake('private');
         $admin = $this->administrator();
         $tool = Tool::create([
             'code' => 'RESTORE-001',
@@ -52,7 +52,7 @@ class AdministrativeBackupTest extends TestCase
         }
 
         try {
-            file_put_contents($restorePath, Storage::disk('local')->get('backups/'.$filename));
+            file_put_contents($restorePath, Storage::disk('private')->get('backups/'.$filename));
             $tool->update(['quantity' => 12]);
 
             $this->assertSame(Command::SUCCESS, Artisan::call('inventory:restore', [
@@ -78,7 +78,7 @@ class AdministrativeBackupTest extends TestCase
 
     public function test_missing_scheduled_backup_alert_is_not_duplicated(): void
     {
-        Storage::fake('local');
+        Storage::fake('private');
         $admin = $this->administrator();
 
         $this->assertSame(Command::FAILURE, Artisan::call('inventory:verify-backup'));

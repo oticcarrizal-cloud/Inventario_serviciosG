@@ -9,7 +9,7 @@ class LocalWorkPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('administrador', 'director', 'asistente');
+        return $user->hasPermission('local_works.manage');
     }
 
     public function view(User $user, LocalWork $work): bool

@@ -4,7 +4,7 @@
 @section('back', route('inventory.tools.index'))
 @section('content')
 @php($u = auth()->user())
-@php($canOps = $u->hasRole('administrador', 'asistente'))
+@php($canOps = $u->hasPermission('maintenance.manage'))
 <a class="back hide-m" href="{{ route('inventory.tools.index') }}"><x-icon name="back" /> Inventario</a>
 
 <div class="head">
@@ -13,11 +13,11 @@
         <p>{{ $tool->code }} · {{ $tool->category?->name ?? 'Sin categoría' }}</p>
     </div>
     <div class="acts">
-        @if($tool->status === 'Disponible' && $tool->quantity > 0)<button class="btn" data-dialog="dlg-loan"><x-icon name="swap" /> Prestar</button>@endif
-        @if($canOps)
+        @if($u->hasPermission('loans.manage') && $tool->status === 'Disponible' && $tool->quantity > 0)<button class="btn" data-dialog="dlg-loan"><x-icon name="swap" /> Prestar</button>@endif
+        @if($u->hasPermission('stock.manage'))
             <a class="btn ghost" href="{{ route('inventory.stock.index', ['tool' => $tool->id]) }}"><x-icon name="plusbox" /> Ingreso de stock</a>
         @endif
-        @if($u->hasRole('administrador','asistente','director'))<a class="btn ghost" href="{{ route('inventory.tools.edit', $tool) }}"><x-icon name="edit" /> Editar</a>@endif
+        @if($u->hasPermission('tools.manage'))<a class="btn ghost" href="{{ route('inventory.tools.edit', $tool) }}"><x-icon name="edit" /> Editar</a>@endif
     </div>
 </div>
 
@@ -51,7 +51,7 @@
                 <div class="item">
                     <span class="tile info"><x-icon name="swap" /></span>
                     <span class="item-main"><b>{{ $loan->borrower_name }}</b><small>{{ $loan->department }} · {{ $loan->quantity }} und. · {{ $loan->issued_at->diffForHumans() }}</small></span>
-                    <button class="btn sm" data-dialog="dlg-return" data-action="{{ route('inventory.loans.return', $loan) }}" data-title="{{ $tool->name }} · {{ $loan->borrower_name }}">Recibir</button>
+                    @if($u->hasPermission('loans.manage'))<button class="btn sm" data-dialog="dlg-return" data-action="{{ route('inventory.loans.return', $loan) }}" data-title="{{ $tool->name }} · {{ $loan->borrower_name }}">Recibir</button>@endif
                 </div>
             @empty
                 <div class="empty">No hay unidades prestadas.</div>
@@ -101,8 +101,10 @@
     </div>
 </div>
 
-@include('inventory.partials.loan-dialog', ['tools' => collect(), 'departments' => $departments, 'fixed' => $tool])
-@include('inventory.partials.return-dialog')
+@if($u->hasPermission('loans.manage'))
+    @include('inventory.partials.loan-dialog', ['tools' => collect(), 'departments' => $departments, 'fixed' => $tool])
+    @include('inventory.partials.return-dialog')
+@endif
 
 @if($canOps)
 <dialog id="dlg-maint" @if(old('_form') === 'maint') data-autoopen @endif>

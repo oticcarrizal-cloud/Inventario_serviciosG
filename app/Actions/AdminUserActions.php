@@ -6,6 +6,7 @@ use App\Http\Requests\Inventory\StoreAdminUserRequest;
 use App\Http\Requests\Inventory\StoreAssistantRequest;
 use App\Http\Requests\Inventory\UpdateAdminUserRequest;
 use App\Models\AuditLog;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\AdminAlerts;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,9 @@ class AdminUserActions
             ->pluck('user_id')->map(fn ($id) => (int) $id)->unique()->all();
 
         return view('inventory.admin.users', [
-            'users' => User::orderByDesc('is_active')->orderBy('name')->paginate(20),
+            'users' => User::with('assignedRole')->orderByDesc('is_active')->orderBy('name')->paginate(20),
+            'roles' => Role::orderBy('name')->get(),
+            'defaultRole' => Role::where('slug', 'asistente')->firstOrFail(),
             'onlineUserIds' => $onlineIds,
         ]);
     }
@@ -31,10 +34,10 @@ class AdminUserActions
 
         $data['username'] = strtolower($data['username']);
         $user = User::create($data + ['is_active' => true]);
-        AuditLog::record('Usuario creado', $user->username.' · '.$user->role);
+        AuditLog::record('Usuario creado', $user->username.' · '.$user->roleLabel());
         AdminAlerts::notify(
             'Usuario creado',
-            $user->username.' · rol: '.$user->role.'.',
+            $user->username.' · rol: '.$user->roleLabel().'.',
             route('inventory.admin.users'),
             auth()->id()
         );
@@ -46,7 +49,7 @@ class AdminUserActions
     {
         $data = $request->validated();
 
-        $previousRole = $user->role;
+        $previousRole = $user->roleLabel();
         $previousActive = (bool) $user->is_active;
         if ($user->id === auth()->id()) {
             $data['role'] = $user->role;
@@ -59,11 +62,13 @@ class AdminUserActions
         }
 
         $user->fill($data)->save();
-        AuditLog::record('Usuario actualizado', $user->username.' · '.$user->role.' · '.($user->is_active ? 'Activo' : 'Deshabilitado').(isset($data['password']) ? ' · clave cambiada' : ''));
-        if ($previousRole !== $user->role || $previousActive !== (bool) $user->is_active) {
+        $user->load('assignedRole');
+        $currentRole = $user->roleLabel();
+        AuditLog::record('Usuario actualizado', $user->username.' · '.$currentRole.' · '.($user->is_active ? 'Activo' : 'Deshabilitado').(isset($data['password']) ? ' · clave cambiada' : ''));
+        if ($previousRole !== $currentRole || $previousActive !== (bool) $user->is_active) {
             $change = $previousActive !== (bool) $user->is_active
                 ? ($user->is_active ? 'acceso reactivado' : 'acceso deshabilitado')
-                : 'rol cambiado de '.$previousRole.' a '.$user->role;
+                : 'rol cambiado de '.$previousRole.' a '.$currentRole;
             AdminAlerts::notify(
                 'Cambio de rol o acceso de usuario',
                 $user->username.' · '.$change.'.',
@@ -84,7 +89,10 @@ class AdminUserActions
     {
         $data = $request->validated();
         $data['username'] = strtolower($data['username']);
-        $assistant = User::create($data + ['role' => 'asistente', 'is_active' => true]);
+        $assistant = User::create($data + [
+            'role' => Role::where('slug', 'asistente')->value('slug'),
+            'is_active' => true,
+        ]);
         AuditLog::record('Asistente creado por Dirección', $data['username']);
         AdminAlerts::notify(
             'Nueva asistente registrada',

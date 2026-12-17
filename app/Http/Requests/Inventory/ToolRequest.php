@@ -68,9 +68,9 @@ abstract class ToolRequest extends FormRequest
             if (
                 $this->input('status') === 'Dada de baja'
                 && $tool?->status !== 'Dada de baja'
-                && ! $this->user()?->hasRole('administrador')
+                && ! $this->user()?->hasPermission('tools.retire')
             ) {
-                $validator->errors()->add('status', 'La baja definitiva solo puede ser registrada por un administrador.');
+                $validator->errors()->add('status', 'No tienes permiso para dar de baja este activo.');
             }
         }];
     }

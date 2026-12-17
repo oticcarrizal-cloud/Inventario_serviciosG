@@ -2,7 +2,7 @@
 @section('title', 'Almacenes')
 @section('content')
 @include('inventory.partials.inventory-tabs')
-@php($canManage = auth()->user()->hasRole('administrador', 'director'))
+@php($canManage = auth()->user()->hasPermission('warehouses.manage'))
 
 <div class="head warehouse-head">
     <div><h1>Almacenes</h1><p>Consulta y administra los almacenes y depósitos del inventario.</p></div>

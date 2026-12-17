@@ -14,25 +14,24 @@ use Illuminate\Support\Facades\DB;
 class Nav
 {
     private const ITEMS = [
-        'dashboard' => ['Inicio', 'home', 'inventory.dashboard', 'inventory.dashboard', ['administrador', 'director', 'asistente'], 'Operación'],
-        'tools' => ['Inventario', 'box', 'inventory.tools.index', 'inventory.tools.*', ['administrador', 'director', 'asistente'], 'Operación'],
-        'loans' => ['Préstamos', 'swap', 'inventory.loans.index', 'inventory.loans.*', ['administrador', 'director', 'asistente'], 'Operación'],
-        'incidents' => ['Incidencias', 'alert', 'inventory.incidents.index', 'inventory.incidents.*', ['administrador', 'director', 'asistente'], 'Operación'],
-        'attentions' => ['Atenciones externas', 'map-pin', 'inventory.attentions.index', 'inventory.attentions.*', ['administrador', 'director', 'asistente'], 'Operación'],
-        'reports' => ['Reportes', 'chart', 'inventory.reports.index', 'inventory.reports.*', ['administrador', 'director'], 'Gestión'],
-        'assistants' => ['Registrar asistente', 'user', 'inventory.assistants.create', 'inventory.assistants.*', ['director'], 'Gestión'],
-        'users' => ['Usuarios', 'users', 'inventory.admin.users', 'inventory.admin.users*', ['administrador'], 'Sistema'],
-        'notifications' => ['Notificaciones', 'bell', 'inventory.notifications.index', 'inventory.notifications.*', ['administrador', 'director', 'asistente'], 'Sistema'],
-        'profile' => ['Mi perfil', 'user', 'inventory.profile.edit', 'inventory.profile.*', ['administrador', 'director', 'asistente'], 'Sistema'],
-        'support' => ['Soporte técnico', 'life-buoy', 'inventory.support', 'inventory.support*', ['administrador', 'director', 'asistente'], 'Sistema'],
-        'audit' => ['Auditoría', 'shield', 'inventory.admin.audit', 'inventory.admin.audit', ['administrador'], 'Sistema'],
-        'backups' => ['Respaldos', 'db', 'inventory.backups.index', 'inventory.backups.*', ['administrador'], 'Sistema'],
+        'dashboard' => ['Inicio', 'home', 'inventory.dashboard', 'inventory.dashboard', 'inventory.access', 'Operación'],
+        'tools' => ['Inventario', 'box', 'inventory.tools.index', 'inventory.tools.*', 'tools.manage', 'Operación'],
+        'loans' => ['Préstamos', 'swap', 'inventory.loans.index', 'inventory.loans.*', 'loans.manage', 'Operación'],
+        'incidents' => ['Incidencias', 'alert', 'inventory.incidents.index', 'inventory.incidents.*', 'incidents.manage', 'Operación'],
+        'attentions' => ['Atenciones externas', 'map-pin', 'inventory.attentions.index', 'inventory.attentions.*', 'attentions.manage', 'Operación'],
+        'reports' => ['Reportes', 'chart', 'inventory.reports.index', 'inventory.reports.*', 'reports.view', 'Gestión'],
+        'assistants' => ['Registrar asistente', 'user', 'inventory.assistants.create', 'inventory.assistants.*', 'users.create_assistant', 'Gestión'],
+        'users' => ['Usuarios', 'users', 'inventory.admin.users', 'inventory.admin.users*', 'users.manage', 'Administración'],
+        'roles' => ['Roles y permisos', 'shield', 'inventory.admin.roles', 'inventory.admin.roles', 'roles.manage', 'Administración'],
+        'notifications' => ['Notificaciones', 'bell', 'inventory.notifications.index', 'inventory.notifications.*', 'notifications.manage', 'Sistema'],
+        'profile' => ['Mi perfil', 'user', 'inventory.profile.edit', 'inventory.profile.*', 'profile.manage', 'Sistema'],
+        'support' => ['Soporte técnico', 'life-buoy', 'inventory.support', 'inventory.support*', 'support.view', 'Sistema'],
+        'audit' => ['Auditoría', 'shield', 'inventory.admin.audit', 'inventory.admin.audit', 'audit.view', 'Administración'],
+        'backups' => ['Respaldos', 'db', 'inventory.backups.index', 'inventory.backups.*', 'backups.manage', 'Administración'],
     ];
 
-    private const BAR = [
-        'administrador' => ['dashboard', 'tools', 'users', 'attentions'],
-        'director' => ['dashboard', 'tools', 'reports', 'attentions'],
-        'asistente' => ['dashboard', 'tools', 'loans', 'attentions'],
+    private const BAR_PRIORITY = [
+        'dashboard', 'tools', 'users', 'loans', 'reports', 'attentions', 'incidents', 'notifications',
     ];
 
     public static function for(User $user): array
@@ -40,8 +39,8 @@ class Nav
         $badges = self::badges($user);
         $items = [];
 
-        foreach (self::ITEMS as $key => [$label, $icon, $route, $pattern, $roles, $group]) {
-            if (! in_array($user->role, $roles, true)) {
+        foreach (self::ITEMS as $key => [$label, $icon, $route, $pattern, $permission, $group]) {
+            if (! $user->hasPermission($permission)) {
                 continue;
             }
             $items[$key] = [
@@ -55,7 +54,10 @@ class Nav
             ];
         }
 
-        $barKeys = self::BAR[$user->role] ?? ['dashboard'];
+        $barKeys = array_slice(array_values(array_filter(
+            self::BAR_PRIORITY,
+            fn ($key) => isset($items[$key])
+        )), 0, 4);
         $bar = array_values(array_filter(array_map(fn ($k) => $items[$k] ?? null, $barKeys)));
         $moreActive = false;
         foreach ($items as $key => $item) {
@@ -89,9 +91,10 @@ class Nav
         $badges['notifications'] = DB::table('user_notifications')
             ->where('user_id', $user->id)->whereNull('read_at')->count();
 
-        if ($user->hasRole('administrador')) {
+        if ($user->hasPermission('dashboard.admin')) {
             $badges['incidents'] = ToolIncident::where('status', 'Pendiente')->count();
         }
+
         return $badges;
     }
 }
